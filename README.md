@@ -30,7 +30,7 @@ Cobra parses requests and configuration. A dynamic client discovers Kubernetes r
 
 ## Quick start
 
-Install Go 1.25.5 or newer and Make. From the repository root run
+Install Go 1.26 or newer and Make. From the repository root run
 
 ```sh
 make build

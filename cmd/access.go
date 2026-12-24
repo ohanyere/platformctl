@@ -1,3 +1,4 @@
+// Package cmd builds the platformctl command tree.
 package main
 
 import (

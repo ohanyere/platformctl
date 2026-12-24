@@ -1,3 +1,4 @@
+// Package kube discovers and connects to platform resources.
 package kube
 
 import (
@@ -17,6 +18,7 @@ import (
 	"k8s.io/client-go/tools/clientcmd"
 )
 
+// Version returns the supported platform API group and version.
 func Version() schema.GroupVersion {
 	return schema.GroupVersion{Group: "platform.ohanyere.cv", Version: "v1alpha1"}
 }
@@ -28,6 +30,7 @@ func (e MissingAPI) Error() string {
 	return e.Resource + " unavailable. Check the installed platform CRDs"
 }
 
+// Client caches discovery results for a command invocation.
 type Client struct {
 	Dynamic   dynamic.Interface
 	Discover  func(context.Context) ([]m.APIResource, error)
@@ -63,6 +66,7 @@ func (c *Client) Resolve(ctx context.Context, kind, ns string) (dynamic.Resource
 	return nil, "", MissingAPI{Resource: kind}
 }
 
+// Connect loads the specified kubeconfig context and resolves its namespace.
 func Connect(ctx context.Context, name, ns string) (*Client, string, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, "", err
@@ -99,8 +103,8 @@ func newClient(cfg *rest.Config, ns string) (*Client, string, error) {
 	if err != nil {
 		return nil, "", err
 	}
-	endpoint := base.JoinPath("apis", Version().Group, Version().Version)
-	return &Client{Dynamic: c, Discover: func(ctx context.Context) ([]m.APIResource, error) {
+	endpoint := base.JoinPath("apis", "platform.ohanyere.cv", "v1alpha1")
+	return &Client{Dynamic: c, Discover: func(ctx context.Context) (resources []m.APIResource, err error) {
 		req, err := http.NewRequestWithContext(ctx, http.MethodGet, endpoint.String(), nil)
 		if err != nil {
 			return nil, err
@@ -110,7 +114,7 @@ func newClient(cfg *rest.Config, ns string) (*Client, string, error) {
 		if err != nil {
 			return nil, err
 		}
-		defer resp.Body.Close()
+		defer func() { err = errors.Join(err, resp.Body.Close()) }()
 		if resp.StatusCode == http.StatusNotFound {
 			return nil, MissingAPI{Resource: Version().String()}
 		}

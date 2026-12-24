@@ -6,9 +6,10 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"os"
 	"os/signal"
-	"path/filepath"
+
 	"strings"
 	"syscall"
 	"time"
@@ -42,7 +43,7 @@ func load() (options, error) {
 	if err != nil {
 		return o, err
 	}
-	b, err := os.ReadFile(filepath.Join(home, ".config/platformctl/config.yaml"))
+	b, err := fs.ReadFile(os.DirFS(home), ".config/platformctl/config.yaml")
 	if err == nil {
 		decoder := yaml.NewDecoder(bytes.NewReader(b))
 		decoder.KnownFields(true)
@@ -117,7 +118,7 @@ func main() {
 	os.Exit(code)
 }
 func addCommands(root *cobra.Command, o *options) {
-	root.PersistentPreRunE = func(c *cobra.Command, _ []string) error {
+	root.PersistentPreRunE = func(_ *cobra.Command, _ []string) error {
 		if o.format != "json" && o.format != "yaml" && o.format != "table" {
 			return fmt.Errorf("choose -o table, json or yaml")
 		}

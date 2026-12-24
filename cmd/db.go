@@ -130,7 +130,7 @@ func explain(err error, name string) error {
 	case api.IsInvalid(err), api.IsBadRequest(err):
 		return fmt.Errorf("invalid request. Check team, size and CRD schema")
 	default:
-		return fmt.Errorf("Kubernetes API unavailable. Check cluster connectivity and --context")
+		return fmt.Errorf("the Kubernetes API is unavailable. Check cluster connectivity and --context")
 	}
 }
 func (o options) poll(ctx context.Context, c *cobra.Command, r dynamic.ResourceInterface, obj *u.Unstructured, check string) error {
@@ -147,7 +147,9 @@ func (o options) poll(ctx context.Context, c *cobra.Command, r dynamic.ResourceI
 	for {
 		p := output.Phase(obj)
 		if p != last {
-			fmt.Fprintln(c.ErrOrStderr(), name, p)
+			if _, err := fmt.Fprintln(c.ErrOrStderr(), name, p); err != nil {
+				return err
+			}
 			last = p
 		}
 		if p == "Ready" || terminalFailure(p) {

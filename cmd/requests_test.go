@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"strings"
@@ -117,7 +118,7 @@ func TestPlatform(t *testing.T) {
 				t.Fatal(err)
 			}
 		}
-		want, err := os.ReadFile(path)
+		want, err := fs.ReadFile(os.DirFS("."), path)
 		if err != nil || string(want) != log.String() {
 			t.Fatal(path, err)
 		}
@@ -204,7 +205,10 @@ echo private-fixture >&2
 printf '%s\n' "$@" > "$ARGUMENTS"
 test "$1" = orders
 `
-	if err := os.WriteFile(path, []byte(script), 0700); err != nil {
+	if err := os.WriteFile(path, []byte(script), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chmod(path, 0700); err != nil {
 		t.Fatal(err)
 	}
 	return path, file
@@ -344,7 +348,7 @@ func TestMissingResourceKind(t *testing.T) {
 
 func TestRotationRedaction(t *testing.T) {
 	o, f := fixture()
-	f.PrependReactor("get", "secretrotations", func(a kt.Action) (bool, runtime.Object, error) {
+	f.PrependReactor("get", "secretrotations", func(_ kt.Action) (bool, runtime.Object, error) {
 		obj := &u.Unstructured{Object: map[string]any{
 			"kind": "SecretRotation", "apiVersion": "platform.ohanyere.cv/v1alpha1",
 			"metadata": map[string]any{"name": "orders", "annotations": map[string]any{"token": "private-fixture"}},

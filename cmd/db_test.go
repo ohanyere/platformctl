@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"io/fs"
 	"os"
 	"os/user"
 	"strings"
@@ -53,7 +54,7 @@ func TestGolden(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
-			want, err := os.ReadFile(path)
+			want, err := fs.ReadFile(os.DirFS("."), path)
 			if err != nil || got != string(want) {
 				t.Fatalf("%s %v\n%s", path, err, got)
 			}
@@ -84,7 +85,7 @@ func TestWait(t *testing.T) {
 		synctest.Test(t, func(t *testing.T) {
 			o, f := fixture()
 			count := 0
-			f.PrependReactor("get", "*", func(a kt.Action) (bool, runtime.Object, error) {
+			f.PrependReactor("get", "*", func(_ kt.Action) (bool, runtime.Object, error) {
 				count++
 				obj := o.request("orders")
 				p := "Pending"

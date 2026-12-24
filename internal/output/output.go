@@ -1,3 +1,4 @@
+// Package output renders platform resources using a projection of public fields.
 package output
 
 import (
@@ -10,6 +11,7 @@ import (
 	u "k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 )
 
+// Command exit codes distinguish usage, discovery, timeout and service failures.
 const (
 	OK = iota
 	Usage
@@ -18,10 +20,13 @@ const (
 	Failed
 )
 
+// Field reads a nested string, returning the empty string if absent.
 func Field(o *u.Unstructured, path ...string) string {
 	s, _, _ := u.NestedString(o.Object, path...)
 	return s
 }
+
+// Phase returns the reported lifecycle phase.
 func Phase(o *u.Unstructured) string { return Field(o, "status", "phase") }
 
 // Project only public request fields. Never serialize raw metadata or status.
@@ -44,6 +49,8 @@ func public(o *u.Unstructured) map[string]any {
 	}
 	return m
 }
+
+// Print renders public request fields in the selected format.
 func Print(w io.Writer, format string, list bool, items ...u.Unstructured) error {
 	rows := make([]map[string]any, 0, len(items))
 	for i := range items {
@@ -74,7 +81,9 @@ func encode(w io.Writer, format string, list bool, rows []map[string]any, items 
 		return yaml.NewEncoder(w).Encode(data)
 	default:
 		t := tabwriter.NewWriter(w, 0, 0, 2, ' ', 0)
-		fmt.Fprintln(t, "NAMESPACE\tNAME\tTEAM\tSIZE\tOWNER\tPHASE")
+		if _, err := fmt.Fprintln(t, "NAMESPACE\tNAME\tTEAM\tSIZE\tOWNER\tPHASE"); err != nil {
+			return err
+		}
 		for i := range items {
 			o := &items[i]
 			p := Phase(o)
@@ -82,7 +91,9 @@ func encode(w io.Writer, format string, list bool, rows []map[string]any, items 
 				p = "-"
 			}
 			typ, id := Owner(o)
-			fmt.Fprintf(t, "%s\t%s\t%s\t%s\t%s/%s\t%s\n", o.GetNamespace(), o.GetName(), Field(o, "spec", "team"), Field(o, "spec", "size"), typ, id, p)
+			if _, err := fmt.Fprintf(t, "%s\t%s\t%s\t%s\t%s/%s\t%s\n", o.GetNamespace(), o.GetName(), Field(o, "spec", "team"), Field(o, "spec", "size"), typ, id, p); err != nil {
+				return err
+			}
 		}
 		return t.Flush()
 	}
@@ -94,7 +105,9 @@ func Resources(w io.Writer, format string, list bool, items []u.Unstructured) er
 		return Print(w, format, list, items...)
 	}
 	t := tabwriter.NewWriter(w, 0, 0, 2, ' ', 0)
-	fmt.Fprintln(t, "KIND\tNAMESPACE\tNAME\tOWNER\tPHASE")
+	if _, err := fmt.Fprintln(t, "KIND\tNAMESPACE\tNAME\tOWNER\tPHASE"); err != nil {
+		return err
+	}
 	for i := range items {
 		obj := &items[i]
 		ns, p := obj.GetNamespace(), Phase(obj)
@@ -109,11 +122,14 @@ func Resources(w io.Writer, format string, list bool, items []u.Unstructured) er
 		if name == "" {
 			name = obj.GetGenerateName() + "*"
 		}
-		fmt.Fprintf(t, "%s\t%s\t%s\t%s/%s\t%s\n", obj.GetKind(), ns, name, typ, id, p)
+		if _, err := fmt.Fprintf(t, "%s\t%s\t%s\t%s/%s\t%s\n", obj.GetKind(), ns, name, typ, id, p); err != nil {
+			return err
+		}
 	}
 	return t.Flush()
 }
 
+// Owner returns the owner type and ID from the spec or labels.
 func Owner(obj *u.Unstructured) (string, string) {
 	typ, id := Field(obj, "spec", "owner", "type"), Field(obj, "spec", "owner", "id")
 	if typ == "" && id == "" {

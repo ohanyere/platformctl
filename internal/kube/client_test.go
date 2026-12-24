@@ -93,7 +93,7 @@ func TestDynamicTransport(t *testing.T) {
 
 func TestDiscoveryErrors(t *testing.T) {
 	for _, body := range []string{"", "private-fixture", `{"groupVersion":"other/v1","resources":[]}`} {
-		transport := roundTrip(func(r *http.Request) (*http.Response, error) {
+		transport := roundTrip(func(_ *http.Request) (*http.Response, error) {
 			if body == "" {
 				return nil, errors.New("private-fixture")
 			}
