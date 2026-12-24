@@ -1,0 +1,11 @@
+apiVersion: platform.ohanyere.cv/v1alpha1
+kind: DatabaseRequest
+metadata:
+    name: orders
+    namespace: dev
+spec:
+    owner:
+        id: bot
+        type: agent
+    size: small
+    team: pay

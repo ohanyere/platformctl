@@ -1,0 +1,315 @@
+new service orders --dry-run
+{
+  "kind": "ServiceGeneration",
+  "metadata": {
+    "name": "orders"
+  },
+  "spec": {
+    "owner": {
+      "id": "tester",
+      "type": "human"
+    },
+    "team": "tester",
+    "template": "go-http"
+  }
+}
+env create --repo org/app --image app:v1 --pr 2 --db --dry-run
+{
+  "apiVersion": "platform.ohanyere.cv/v1alpha1",
+  "kind": "PreviewEnvironment",
+  "metadata": {
+    "generateName": "env-"
+  },
+  "spec": {
+    "db": true,
+    "image": "app:v1",
+    "owner": {
+      "id": "tester",
+      "type": "human"
+    },
+    "pr": 2,
+    "repo": "org/app",
+    "ttl": "24h0m0s"
+  }
+}
+access request --target ns/dev --role view --reason debug --for 2h --dry-run
+{
+  "apiVersion": "platform.ohanyere.cv/v1alpha1",
+  "kind": "AccessRequest",
+  "metadata": {
+    "generateName": "access-",
+    "namespace": "dev"
+  },
+  "spec": {
+    "duration": "2h0m0s",
+    "owner": {
+      "id": "tester",
+      "type": "human"
+    },
+    "reason": "debug",
+    "role": "view",
+    "target": "ns/dev"
+  }
+}
+secret rotate orders --dry-run
+{
+  "apiVersion": "platform.ohanyere.cv/v1alpha1",
+  "kind": "SecretRotation",
+  "metadata": {
+    "name": "orders",
+    "namespace": "dev"
+  },
+  "spec": {
+    "owner": {
+      "id": "tester",
+      "type": "human"
+    },
+    "secretName": "orders"
+  }
+}
+new service orders
+{
+  "kind": "ServiceGeneration",
+  "metadata": {
+    "name": "orders"
+  },
+  "spec": {
+    "owner": {
+      "id": "tester",
+      "type": "human"
+    },
+    "team": "tester",
+    "template": "go-http"
+  }
+}
+secret rotate orders
+{
+  "apiVersion": "platform.ohanyere.cv/v1alpha1",
+  "kind": "SecretRotation",
+  "metadata": {
+    "name": "orders",
+    "namespace": "dev"
+  },
+  "spec": {
+    "owner": {
+      "id": "tester",
+      "type": "human"
+    }
+  }
+}
+secret status orders
+{
+  "apiVersion": "platform.ohanyere.cv/v1alpha1",
+  "kind": "SecretRotation",
+  "metadata": {
+    "name": "orders",
+    "namespace": "dev"
+  },
+  "spec": {
+    "owner": {
+      "id": "tester",
+      "type": "human"
+    }
+  }
+}
+status
+[
+  {
+    "apiVersion": "platform.ohanyere.cv/v1alpha1",
+    "kind": "DatabaseRequest",
+    "metadata": {
+      "name": "orders-tester",
+      "namespace": "dev"
+    },
+    "spec": {
+      "owner": {
+        "id": "tester",
+        "type": "human"
+      }
+    },
+    "status": {
+      "phase": "Ready"
+    }
+  },
+  {
+    "apiVersion": "platform.ohanyere.cv/v1alpha1",
+    "kind": "SecretRotation",
+    "metadata": {
+      "name": "orders",
+      "namespace": "dev"
+    },
+    "spec": {
+      "owner": {
+        "id": "tester",
+        "type": "human"
+      }
+    }
+  },
+  {
+    "apiVersion": "platform.ohanyere.cv/v1alpha1",
+    "kind": "PreviewEnvironment",
+    "metadata": {
+      "name": "orders-tester",
+      "namespace": ""
+    },
+    "spec": {
+      "owner": {
+        "id": "tester",
+        "type": "human"
+      }
+    },
+    "status": {
+      "phase": "Ready"
+    }
+  },
+  {
+    "apiVersion": "platform.ohanyere.cv/v1alpha1",
+    "kind": "AccessRequest",
+    "metadata": {
+      "name": "orders-tester",
+      "namespace": "dev"
+    },
+    "spec": {
+      "owner": {
+        "id": "tester",
+        "type": "human"
+      }
+    },
+    "status": {
+      "phase": "Ready"
+    }
+  }
+]
+access approve orders-tester
+{
+  "apiVersion": "platform.ohanyere.cv/v1alpha1",
+  "kind": "AccessRequest",
+  "metadata": {
+    "name": "orders-tester",
+    "namespace": "dev"
+  },
+  "spec": {
+    "owner": {
+      "id": "tester",
+      "type": "human"
+    }
+  },
+  "status": {
+    "phase": "Ready"
+  }
+}
+access revoke orders-tester
+{
+  "apiVersion": "platform.ohanyere.cv/v1alpha1",
+  "kind": "AccessRequest",
+  "metadata": {
+    "name": "orders-tester",
+    "namespace": "dev"
+  },
+  "spec": {
+    "owner": {
+      "id": "tester",
+      "type": "human"
+    }
+  },
+  "status": {
+    "phase": "Ready"
+  }
+}
+access reject orders-tester
+{
+  "apiVersion": "platform.ohanyere.cv/v1alpha1",
+  "kind": "AccessRequest",
+  "metadata": {
+    "name": "orders-tester",
+    "namespace": "dev"
+  },
+  "spec": {
+    "owner": {
+      "id": "tester",
+      "type": "human"
+    }
+  },
+  "status": {
+    "phase": "Ready"
+  }
+}
+env delete orders-tester
+{
+  "apiVersion": "platform.ohanyere.cv/v1alpha1",
+  "kind": "PreviewEnvironment",
+  "metadata": {
+    "name": "orders-tester",
+    "namespace": ""
+  },
+  "spec": {}
+}
+env list
+[]
+env create --repo org/app --image app:v1 --pr 2 --db
+{
+  "apiVersion": "platform.ohanyere.cv/v1alpha1",
+  "kind": "PreviewEnvironment",
+  "metadata": {
+    "generateName": "env-",
+    "name": "",
+    "namespace": ""
+  },
+  "spec": {
+    "owner": {
+      "id": "tester",
+      "type": "human"
+    }
+  }
+}
+access request --target ns/dev --role view --reason debug --for 2h
+{
+  "apiVersion": "platform.ohanyere.cv/v1alpha1",
+  "kind": "AccessRequest",
+  "metadata": {
+    "generateName": "access-",
+    "name": "",
+    "namespace": "dev"
+  },
+  "spec": {
+    "owner": {
+      "id": "tester",
+      "type": "human"
+    }
+  }
+}
+access list
+[
+  {
+    "apiVersion": "platform.ohanyere.cv/v1alpha1",
+    "kind": "AccessRequest",
+    "metadata": {
+      "generateName": "access-",
+      "name": "",
+      "namespace": "dev"
+    },
+    "spec": {
+      "owner": {
+        "id": "tester",
+        "type": "human"
+      }
+    }
+  },
+  {
+    "apiVersion": "platform.ohanyere.cv/v1alpha1",
+    "kind": "AccessRequest",
+    "metadata": {
+      "name": "orders-tester",
+      "namespace": "dev"
+    },
+    "spec": {
+      "owner": {
+        "id": "tester",
+        "type": "human"
+      }
+    },
+    "status": {
+      "phase": "Ready"
+    }
+  }
+]

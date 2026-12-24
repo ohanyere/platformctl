@@ -1,0 +1,4 @@
+fields:
+  SecretRotation: {scope: Namespaced, secret: secretName}
+  PreviewEnvironment: {repo: repo, pr: pr, image: image, ttl: ttl, db: db}
+  AccessRequest: {scope: Namespaced, target: target, role: role, reason: reason, duration: duration, decision: decision, approve: Approved, reject: Rejected, revoke: Revoked}

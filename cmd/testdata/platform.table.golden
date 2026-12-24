@@ -1,0 +1,51 @@
+new service orders --dry-run
+KIND               NAMESPACE  NAME    OWNER         PHASE
+ServiceGeneration  -          orders  human/tester  -
+env create --repo org/app --image app:v1 --pr 2 --db --dry-run
+KIND                NAMESPACE  NAME   OWNER         PHASE
+PreviewEnvironment  -          env-*  human/tester  -
+access request --target ns/dev --role view --reason debug --for 2h --dry-run
+KIND           NAMESPACE  NAME      OWNER         PHASE
+AccessRequest  dev        access-*  human/tester  -
+secret rotate orders --dry-run
+KIND            NAMESPACE  NAME    OWNER         PHASE
+SecretRotation  dev        orders  human/tester  -
+new service orders
+KIND               NAMESPACE  NAME    OWNER         PHASE
+ServiceGeneration  -          orders  human/tester  -
+secret rotate orders
+KIND            NAMESPACE  NAME    OWNER         PHASE
+SecretRotation  dev        orders  human/tester  -
+secret status orders
+KIND            NAMESPACE  NAME    OWNER         PHASE
+SecretRotation  dev        orders  human/tester  -
+status
+KIND                NAMESPACE  NAME           OWNER         PHASE
+DatabaseRequest     dev        orders-tester  human/tester  Ready
+SecretRotation      dev        orders         human/tester  -
+PreviewEnvironment  -          orders-tester  human/tester  Ready
+AccessRequest       dev        orders-tester  human/tester  Ready
+access approve orders-tester
+KIND           NAMESPACE  NAME           OWNER         PHASE
+AccessRequest  dev        orders-tester  human/tester  Ready
+access revoke orders-tester
+KIND           NAMESPACE  NAME           OWNER         PHASE
+AccessRequest  dev        orders-tester  human/tester  Ready
+access reject orders-tester
+KIND           NAMESPACE  NAME           OWNER         PHASE
+AccessRequest  dev        orders-tester  human/tester  Ready
+env delete orders-tester
+KIND                NAMESPACE  NAME           OWNER  PHASE
+PreviewEnvironment  -          orders-tester  /      -
+env list
+KIND  NAMESPACE  NAME  OWNER  PHASE
+env create --repo org/app --image app:v1 --pr 2 --db
+KIND                NAMESPACE  NAME   OWNER         PHASE
+PreviewEnvironment  -          env-*  human/tester  -
+access request --target ns/dev --role view --reason debug --for 2h
+KIND           NAMESPACE  NAME      OWNER         PHASE
+AccessRequest  dev        access-*  human/tester  -
+access list
+KIND           NAMESPACE  NAME           OWNER         PHASE
+AccessRequest  dev        access-*       human/tester  -
+AccessRequest  dev        orders-tester  human/tester  Ready

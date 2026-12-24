@@ -1,0 +1,50 @@
+name: checks
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+env:
+  GOMAXPROCS: "2"
+  GOFLAGS: -p=1
+
+jobs:
+  checks:
+    name: ${{ matrix.check }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [lint, test, build, vulnerabilities]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v6
+        with:
+          go-version: stable
+          cache-dependency-path: go.sum
+      - name: Verify module checksums
+        run: go mod verify
+      - name: Check formatting and vet
+        if: matrix.check == 'lint'
+        run: |
+          make check-fmt
+          go vet -p 1 ./...
+      - name: Run Go linters
+        if: matrix.check == 'lint'
+        uses: golangci/golangci-lint-action@v10.0.0
+        with:
+          version: latest
+          args: --enable=errcheck,staticcheck,gosec,revive
+      - name: Run race tests and compile integration tests
+        if: matrix.check == 'test'
+        run: make test check-integration
+      - name: Build and exercise the CLI offline
+        if: matrix.check == 'build'
+        run: make smoke
+      - name: Check for reachable vulnerabilities
+        if: matrix.check == 'vulnerabilities'
+        run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...

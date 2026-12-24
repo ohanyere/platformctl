@@ -1,0 +1,78 @@
+=== RUN   TestGolden
+--- PASS: TestGolden (0.00s)
+=== RUN   TestOffline
+--- PASS: TestOffline (0.00s)
+=== RUN   TestWait
+--- PASS: TestWait (0.00s)
+=== RUN   TestConfig
+--- PASS: TestConfig (1.13s)
+=== RUN   TestRequestFailures
+--- PASS: TestRequestFailures (0.00s)
+=== RUN   TestInterruptedWait
+=== RUN   TestInterruptedWait/cancel
+=== RUN   TestInterruptedWait/forbidden
+=== RUN   TestInterruptedWait/vanished
+--- PASS: TestInterruptedWait (0.01s)
+    --- PASS: TestInterruptedWait/cancel (0.00s)
+    --- PASS: TestInterruptedWait/forbidden (0.01s)
+    --- PASS: TestInterruptedWait/vanished (0.00s)
+=== RUN   TestTimeoutRetainsRequest
+--- PASS: TestTimeoutRetainsRequest (0.00s)
+=== RUN   TestRecoveryContext
+--- PASS: TestRecoveryContext (0.00s)
+=== RUN   TestDefaultHumanOwner
+--- PASS: TestDefaultHumanOwner (0.18s)
+=== RUN   TestPlatform
+--- PASS: TestPlatform (0.04s)
+=== RUN   TestCompletion
+--- PASS: TestCompletion (0.00s)
+=== RUN   TestMissingMappings
+--- PASS: TestMissingMappings (0.00s)
+=== RUN   TestRequestWait
+--- PASS: TestRequestWait (0.00s)
+=== RUN   TestGenerator
+--- PASS: TestGenerator (0.24s)
+=== RUN   TestCreateContracts
+=== RUN   TestCreateContracts/DatabaseRequest
+=== RUN   TestCreateContracts/SecretRotation
+=== RUN   TestCreateContracts/PreviewEnvironment
+=== RUN   TestCreateContracts/AccessRequest
+--- PASS: TestCreateContracts (0.00s)
+    --- PASS: TestCreateContracts/DatabaseRequest (0.00s)
+    --- PASS: TestCreateContracts/SecretRotation (0.00s)
+    --- PASS: TestCreateContracts/PreviewEnvironment (0.00s)
+    --- PASS: TestCreateContracts/AccessRequest (0.00s)
+=== RUN   TestDiscoveredScope
+--- PASS: TestDiscoveredScope (0.00s)
+=== RUN   TestScopeMismatch
+--- PASS: TestScopeMismatch (0.00s)
+=== RUN   TestUnsafeMappings
+--- PASS: TestUnsafeMappings (0.00s)
+=== RUN   TestMissingResourceKind
+--- PASS: TestMissingResourceKind (0.00s)
+=== RUN   TestRotationRedaction
+--- PASS: TestRotationRedaction (0.00s)
+PASS
+ok  	github.com/ohanyere/platformctl/cmd	2.277s
+?   	github.com/ohanyere/platformctl/internal/idp	[no test files]
+=== RUN   TestContextNamespace
+--- PASS: TestContextNamespace (0.00s)
+=== RUN   TestDynamicTransport
+--- PASS: TestDynamicTransport (0.00s)
+=== RUN   TestDiscoveryErrors
+--- PASS: TestDiscoveryErrors (0.00s)
+=== RUN   TestMissingAPIGroup
+--- PASS: TestMissingAPIGroup (0.00s)
+PASS
+ok  	github.com/ohanyere/platformctl/internal/kube	0.016s
+=== RUN   TestDatabaseOwnerLabels
+--- PASS: TestDatabaseOwnerLabels (0.00s)
+=== RUN   TestSingleObjectCount
+--- PASS: TestSingleObjectCount (0.00s)
+PASS
+ok  	github.com/ohanyere/platformctl/internal/output	0.010s
+go test -p 1 -tags integration -run '^$' ./cmd
+ok  	github.com/ohanyere/platformctl/cmd	0.254s [no tests to run]
+go build -p 1 -o "<temporary-directory>/platformctl" ./cmd
+sh -n scripts/demo.sh
+sh scripts/smoke.sh "<temporary-directory>/platformctl"
