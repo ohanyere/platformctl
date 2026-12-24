@@ -4,6 +4,7 @@ package idp
 import (
 	"context"
 	"errors"
+	"os"
 	"os/exec"
 	"path/filepath"
 )
@@ -29,9 +30,26 @@ func (b Binary) Generate(ctx context.Context, name, template, owner string) erro
 	if err != nil {
 		return errors.New("cannot resolve service generator path")
 	}
-	cmd := exec.CommandContext(ctx, filepath.Clean(absolute))
-	cmd.Args = append(cmd.Args, name, "--template", template, "--owner", owner)
-	if err := cmd.Run(); err != nil {
+	// Resolve the trusted configuration once and keep request data out of
+	// the executable lookup. Reject non-files before starting a child.
+	target, err := filepath.EvalSymlinks(absolute)
+	if err != nil {
+		return errors.New("cannot resolve generator executable")
+	}
+	info, err := os.Stat(target)
+	if err != nil || !info.Mode().IsRegular() {
+		return errors.New("generator must be a regular file")
+	}
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	cmd := &exec.Cmd{Path: target, Args: []string{executable, name, "--template", template, "--owner", owner}}
+	if err := cmd.Start(); err != nil {
+		return errors.New("cannot start service generator")
+	}
+	stop := context.AfterFunc(ctx, func() { _ = cmd.Process.Kill() })
+	defer stop()
+	if err := cmd.Wait(); err != nil {
 		return errors.New("service generation failed. Check idpEndpoint and template availability")
 	}
 	return nil
