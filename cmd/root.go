@@ -94,15 +94,21 @@ func run(ctx context.Context, o options, args []string, out, diag io.Writer) int
 	}
 	var missing kube.MissingAPI
 	if errors.As(err, &missing) {
-		fmt.Fprintln(diag, missing)
+		if _, writeErr := fmt.Fprintln(diag, missing); writeErr != nil {
+			return output.Failed
+		}
 		return output.Missing
 	}
 	var problem failure
 	if errors.As(err, &problem) {
-		fmt.Fprintln(diag, problem)
+		if _, writeErr := fmt.Fprintln(diag, problem); writeErr != nil {
+			return output.Failed
+		}
 		return problem.code
 	}
-	fmt.Fprintln(diag, err, "— see platformctl --help")
+	if _, writeErr := fmt.Fprintln(diag, err, "— see platformctl --help"); writeErr != nil {
+		return output.Failed
+	}
 	return output.Usage
 }
 func main() {

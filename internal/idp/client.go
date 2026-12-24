@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"os/exec"
+	"path/filepath"
 )
 
 // Generator creates a service from a template for an owner.
@@ -24,7 +25,11 @@ func (b Binary) Generate(ctx context.Context, name, template, owner string) erro
 	if err != nil {
 		return errors.New("cannot locate configured service generator")
 	}
-	cmd := exec.CommandContext(ctx, executable)
+	absolute, err := filepath.Abs(executable)
+	if err != nil {
+		return errors.New("cannot resolve service generator path")
+	}
+	cmd := exec.CommandContext(ctx, filepath.Clean(absolute))
 	cmd.Args = append(cmd.Args, name, "--template", template, "--owner", owner)
 	if err := cmd.Run(); err != nil {
 		return errors.New("service generation failed. Check idpEndpoint and template availability")

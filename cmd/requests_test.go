@@ -197,25 +197,16 @@ func TestRequestWait(t *testing.T) {
 func generatorFixture(t *testing.T) (string, string) {
 	t.Helper()
 	dir := t.TempDir()
-	path := filepath.Join(dir, "generator")
-	file := filepath.Join(dir, "arguments")
-	t.Setenv("ARGUMENTS", file)
-	script := `#!/bin/sh
-echo private-fixture >&2
-printf '%s\n' "$@" > "$ARGUMENTS"
-test "$1" = orders
-`
-	if err := os.WriteFile(path, []byte(script), 0600); err != nil {
+	path, err := filepath.Abs("testdata/generator.sh")
+	if err != nil {
 		t.Fatal(err)
 	}
-	if err := os.Chmod(path, 0700); err != nil {
-		t.Fatal(err)
-	}
-	return path, file
+	t.Setenv("ARGUMENTS", filepath.Join(dir, "arguments"))
+	return path, dir
 }
 
 func TestGenerator(t *testing.T) {
-	path, file := generatorFixture(t)
+	path, dir := generatorFixture(t)
 	for _, tc := range []struct {
 		args string
 		code int
@@ -225,7 +216,7 @@ func TestGenerator(t *testing.T) {
 		if code != tc.code || strings.Contains(out.String(), "private-fixture") {
 			t.Fatalf("generator exit %d", code)
 		}
-		b, err := os.ReadFile(file)
+		b, err := fs.ReadFile(os.DirFS(dir), "arguments")
 		if strings.Contains(tc.args, "dry-run") {
 			if !os.IsNotExist(err) {
 				t.Fatal("dry run launched generator")
